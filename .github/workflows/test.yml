@@ -10,6 +10,10 @@ jobs:
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+    - name: Assert migrations live where Supabase reads them
+      run: |
+        stray=$(find . -path ./node_modules -prune -o -path ./supabase/migrations -prune -o -name '*.sql' -path '*migrations*' -print)
+        if [ -n "$stray" ]; then echo "Migration SQL outside supabase/migrations:"; echo "$stray"; exit 1; fi
     - uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2
       with:
         version: 9.12.0
